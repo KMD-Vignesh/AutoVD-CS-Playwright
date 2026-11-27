@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      browsers:
+        description: "Browser set: single (default) or all"
+        type: choice
+        options: [single, all]
+        default: single
+  schedule:
+    - cron: "0 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AUTOVD_BROWSERS: ${{ (github.event_name == 'schedule' || inputs.browsers == 'all') && 'Chromium,Firefox,WebKit' || 'Chromium' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore AutoVD.Framework.slnx
+
+      - name: Build
+        run: dotnet build AutoVD.Framework.slnx -c Release --no-restore
+
+      - name: Install Chromium
+        run: pwsh tests/AutoVD.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Install Firefox and WebKit
+        if: env.AUTOVD_BROWSERS != 'Chromium'
+        run: pwsh tests/AutoVD.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps firefox webkit
+
+      - name: Run tests
+        run: >
+          dotnet test tests/AutoVD.Tests/AutoVD.Tests.csproj
+          -c Release --no-build
+          --logger "trx;LogFileName=results.trx"
+          --logger "console;verbosity=normal"
+          --results-directory TestResults
+
+      - name: Write summary
+        if: always()
+        run: |
+          {
+            echo "### AutoVD-CS-Playwright"
+            echo ""
+            echo "- Browsers: `$AUTOVD_BROWSERS`"
+            echo "- Trigger: `${{ github.event_name }}`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-artifacts
+          path: |
+            Reports/**
+            TestResults/**
+          retention-days: 14
+          if-no-files-found: ignore

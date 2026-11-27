@@ -37,6 +37,22 @@ namespace AutoVD.Tests
             return "Unknown";
         }
 
+        [OneTimeSetUp]
+        public void SelectBrowsers()
+        {
+            var selected = Environment.GetEnvironmentVariable("AUTOVD_BROWSERS");
+            if (string.IsNullOrWhiteSpace(selected))
+            {
+                return;
+            }
+
+            var enabled = selected.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (!enabled.Any(b => b.Equals(_browserName, StringComparison.OrdinalIgnoreCase)))
+            {
+                Assert.Ignore($"Browser '{_browserName}' not selected by AUTOVD_BROWSERS={selected}");
+            }
+        }
+
         [SetUp]
         public async Task Setup()
         {
@@ -61,6 +77,16 @@ namespace AutoVD.Tests
         [TearDown]
         public async Task TearDown()
         {
+            if (_test == null)
+            {
+                if (Driver != null)
+                {
+                    await Driver.DisposeAsync();
+                }
+
+                return;
+            }
+
             var status = TestContext.CurrentContext.Result.Outcome.Status;
 
             if (status == NUnit.Framework.Interfaces.TestStatus.Failed)
