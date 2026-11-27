@@ -39,6 +39,7 @@ namespace AutoVD.Framework.Pages
 
         public async Task<int> GetItemCountAsync()
         {
+            await WaitForVisibleAsync(_inventoryItems.First);
             return await _inventoryItems.CountAsync();
         }
 
@@ -62,6 +63,7 @@ namespace AutoVD.Framework.Pages
 
         public async Task AddItemToCartByNameAsync(string itemName)
         {
+            await WaitForVisibleAsync(_inventoryItems.First);
             var count = await _inventoryItems.CountAsync();
             for (int i = 0; i < count; i++)
             {
@@ -80,7 +82,7 @@ namespace AutoVD.Framework.Pages
         public async Task<int> GetCartBadgeCountAsync()
         {
             var badge = Page.Locator(".shopping_cart_badge");
-            if (await IsVisibleAsync(badge))
+            if (await WaitForVisibleAsync(badge))
             {
                 var text = await TextContentAsync(badge);
                 return int.Parse(text);

@@ -104,7 +104,7 @@ namespace AutoVD.Tests.Tests
             Assert.That(errorMessage, Does.Contain("Username is required"), "Error should indicate username is required");
         }
 
-        [Test, Description("Intentionally fails to verify failure screenshot capture"), Author("Vignesh")]
+        [Test, Explicit("Demonstrates failure capture: run with --filter Name=VerifyFailureScreenshotCapture"), Description("Intentionally fails to verify failure screenshot capture"), Author("Vignesh")]
         public async Task VerifyFailureScreenshotCapture()
         {
             _test.Info("Navigating to login page");

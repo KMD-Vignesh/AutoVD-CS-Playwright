@@ -18,7 +18,7 @@ namespace AutoVD.Framework.Pages
 
         public async Task<bool> IsCompleteAsync()
         {
-            return await IsVisibleAsync(_completeHeader);
+            return await WaitForVisibleAsync(_completeHeader);
         }
 
         public async Task<string> GetCompleteMessageAsync()

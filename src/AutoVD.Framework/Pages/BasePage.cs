@@ -49,6 +49,28 @@ namespace AutoVD.Framework.Pages
             return await locator.IsVisibleAsync();
         }
 
+        /// <summary>
+        /// Waits for the locator to become visible and reports whether it appeared within the
+        /// configured timeout. Use this for page-loaded checks, where the navigation triggered by
+        /// the previous action may still be in flight.
+        /// </summary>
+        protected async Task<bool> WaitForVisibleAsync(ILocator locator)
+        {
+            try
+            {
+                await locator.WaitForAsync(new LocatorWaitForOptions
+                {
+                    State = WaitForSelectorState.Visible,
+                    Timeout = Timeout
+                });
+                return true;
+            }
+            catch (TimeoutException)
+            {
+                return false;
+            }
+        }
+
         protected async Task WaitForUrlAsync(string url)
         {
             await Page.WaitForURLAsync(url, new PageWaitForURLOptions

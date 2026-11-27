@@ -18,7 +18,7 @@ namespace AutoVD.Framework.Pages
 
         public async Task<bool> IsLoadedAsync()
         {
-            return await IsVisibleAsync(_checkoutButton);
+            return await WaitForVisibleAsync(_checkoutButton);
         }
 
         public async Task<int> GetCartItemCountAsync()
