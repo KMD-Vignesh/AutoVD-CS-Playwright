@@ -12,8 +12,6 @@ on:
         type: choice
         options: [single, all]
         default: single
-  schedule:
-    - cron: "0 2 * * *"
 
 permissions:
   contents: read
